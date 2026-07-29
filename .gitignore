@@ -1,0 +1,8 @@
+node_modules/
+.env
+sessions/
+.vscode/
+.idea/
+
+.DS_Store
+Thumbs.db

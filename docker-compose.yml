@@ -1,0 +1,43 @@
+services:
+
+  waha:
+    image: devlikeapro/waha:latest
+
+    container_name: wa-auto-label-waha
+
+    restart: unless-stopped
+
+    ports:
+      - "5000:3000"
+
+    environment:
+      WAHA_API_KEY: ${WAHA_API_KEY}
+
+      WHATSAPP_DEFAULT_ENGINE: ${WHATSAPP_DEFAULT_ENGINE}
+
+      WAHA_DASHBOARD_USERNAME: ${WAHA_DASHBOARD_USERNAME}
+      WAHA_DASHBOARD_PASSWORD: ${WAHA_DASHBOARD_PASSWORD}
+
+      WHATSAPP_SWAGGER_USERNAME: ${WAHA_SWAGGER_USERNAME}
+      WHATSAPP_SWAGGER_PASSWORD: ${WAHA_SWAGGER_PASSWORD}
+
+    volumes:
+      - ./sessions:/app/.sessions
+
+
+
+  wa-auto-label:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+
+    container_name: wa-auto-label
+
+    ports:
+      - "5001:5001"
+
+    depends_on:
+      - waha
+
+    env_file:
+      - .env
