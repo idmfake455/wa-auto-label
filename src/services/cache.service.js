@@ -2,11 +2,22 @@ class CacheService {
 
     constructor() {
 
-        this.reset();
+        this.instanceId = Math.random().toString(36).substring(2, 10);
 
+        console.log("====================================");
+        console.log("CACHE SERVICE CREATED");
+        console.log("Instance :", this.instanceId);
+        console.log("====================================");
+
+        this.reset();
     }
 
     reset() {
+
+        console.log("====================================");
+        console.log("CACHE RESET");
+        console.log("Instance :", this.instanceId);
+        console.log("====================================");
 
         this.cache = {
 
@@ -62,6 +73,12 @@ class CacheService {
 
     getLabels() {
 
+        console.log("====================================");
+        console.log("GET LABELS FROM CACHE");
+        console.log("Instance :", this.instanceId);
+        console.log("Total :", this.cache.labels.length);
+        console.log("====================================");
+
         return this.cache.labels;
 
     }
@@ -81,9 +98,14 @@ class CacheService {
 
     findLabel(name) {
 
-        return this.cache.labels.find(label =>
+        const label = this.cache.labels.find(label =>
             label.name.toLowerCase() === name.toLowerCase()
         );
+
+        console.log("Result :", label);
+        console.log("====================================");
+
+        return label;
 
     }
 
@@ -109,7 +131,10 @@ class CacheService {
 
     info() {
 
-        return this.cache;
+        return {
+            instanceId: this.instanceId,
+            ...this.cache
+        };
 
     }
 

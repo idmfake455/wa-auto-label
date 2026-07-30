@@ -1,12 +1,12 @@
 const cacheService = require("./cache.service");
 const wahaService = require("./waha.service");
+const env = require("../config/env.config");
 
 class SessionService {
 
     constructor() {
 
         this.interval = 3000;
-
         this.timeout = 120000;
 
     }
@@ -53,6 +53,10 @@ class SessionService {
 
         cacheService.setSession(session);
 
+        console.log("Configuring webhook...");
+
+        await this.configureWebhook();
+
         if (session.status === "STOPPED") {
 
             console.log("Starting session...");
@@ -62,6 +66,33 @@ class SessionService {
         }
 
         return await this.waitUntilReady();
+
+    }
+
+    /* ==========================================================
+       WEBHOOK
+    ========================================================== */
+
+    async configureWebhook() {
+
+        const session = await wahaService.getSession();
+
+        session.config ??= {};
+        session.config.webhooks = [
+            {
+                url: env.webhook.url,
+                events: [
+                    "message",
+                    "session.status"
+                ]
+            }
+        ];
+
+        await wahaService.configureWebhook(
+            env.webhook.url
+        );
+
+        console.log("Webhook configured");
 
     }
 
@@ -201,9 +232,7 @@ class SessionService {
 
     getStatus() {
 
-        const session = cacheService.getSession();
-
-        return session?.status ?? null;
+        return cacheService.getSession()?.status ?? null;
 
     }
 

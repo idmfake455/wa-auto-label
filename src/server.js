@@ -14,7 +14,14 @@ const labelService = require("./services/label.service");
 
     } catch (err) {
 
-        console.error(err.message);
+        console.log("========== ERROR ==========");
+        // console.log("Name :", err.name);
+        // console.log("Message :", err.message);
+        // console.log("Stack :");
+        // console.log(err.stack);
+        // console.log("Keys :", Object.keys(err));
+        // console.dir(err, { depth: null });
+        // console.log("===========================");
 
     }
 

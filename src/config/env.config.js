@@ -32,6 +32,11 @@ module.exports = {
 
     },
 
+    webhook: {
+        url: process.env.WHATSAPP_HOOK_URL,
+        events: process.env.WHATSAPP_HOOK_EVENTS
+    },
+
     swagger: {
 
         username: process.env.WHATSAPP_SWAGGER_USERNAME,

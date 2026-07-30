@@ -1,20 +1,151 @@
+const keywordService = require("./keyword.service");
+const labelService = require("./label.service");
+const messageCache = require("./message-cache.service");
+
 class MessageService {
 
-    /**
-     * Parse payload webhook menjadi format standar
-     * @param {Object} body
-     * @returns {Object|null}
-     */
-    parse(body = {}) {
+    async process(data) {
 
-        // Untuk sementara kita gunakan payload sederhana
-        return {
-            message: body.message || "",
-            from: body.from || "",
-            fromMe: body.fromMe || false,
-            chatId: body.chatId || "",
-            messageId: body.messageId || ""
-        };
+        try {
+
+            if (!data.event || !data.event.startsWith("message")) {
+                return;
+            }
+
+            const msg = data.payload;
+
+            if (!msg) {
+                return;
+            }
+
+            const messageId = msg.id;
+
+            if (!messageId) {
+                return;
+            }
+
+            if (messageCache.has(messageId)) {
+
+                return this.log({
+                    status: "SKIPPED",
+                    reason: "Duplicate Event",
+                    messageId
+                });
+
+            }
+
+            messageCache.add(messageId);
+
+            // Hanya pesan yang dikirim admin
+            if (!msg.fromMe) {
+
+                return this.log({
+                    status: "SKIPPED",
+                    reason: "Incoming Message",
+                    messageId
+                });
+
+            }
+
+            const chatId = msg.to;
+
+            // Abaikan grup
+            if (!this.isPersonalChat(chatId)) {
+
+                return this.log({
+                    status: "SKIPPED",
+                    reason: "Group Chat",
+                    messageId,
+                    chatId
+                });
+
+            }
+
+            const body = (msg.body || "").trim();
+
+            if (!body) {
+
+                return this.log({
+                    status: "SKIPPED",
+                    reason: "Empty Message",
+                    messageId,
+                    chatId
+                });
+
+            }
+
+            const result = keywordService.match(body);
+
+            if (!result.matched) {
+
+                return this.log({
+                    status: "SKIPPED",
+                    reason: "No Keyword",
+                    messageId,
+                    chatId,
+                    body
+                });
+
+            }
+
+            await labelService.replaceChatLabel(
+                chatId,
+                result.label
+            );
+
+            this.log({
+                status: "SUCCESS",
+                messageId,
+                chatId,
+                body,
+                keyword: result.keyword,
+                label: result.label
+            });
+
+        } catch (err) {
+
+            this.log({
+                status: "ERROR",
+                reason: err.message
+            });
+
+            console.error(err);
+
+        }
+
+    }
+
+    isPersonalChat(chatId) {
+
+        if (!chatId) {
+            return false;
+        }
+
+        return !chatId.endsWith("@g.us");
+
+    }
+
+    log(data) {
+
+        console.log("");
+        console.log("══════════════════════════════════════");
+        console.log("🤖 WA AUTO LABELLING");
+        console.log("══════════════════════════════════════");
+
+        for (const [key, value] of Object.entries(data)) {
+
+            if (value === undefined || value === null || value === "") {
+                continue;
+            }
+
+            console.log(
+                `${key.padEnd(10)} : ${value}`
+            );
+
+        }
+
+        console.log("══════════════════════════════════════");
+        console.log("");
 
     }
 

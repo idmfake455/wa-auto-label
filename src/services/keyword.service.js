@@ -1,96 +1,6 @@
-class KeywordService {
+const rules = require("../config/rules.config");
 
-    constructor() {
-
-        this.rules = [
-
-            {
-                label: "Logistik",
-                keywords: [
-                    "barang sampai mana",
-                    "barang sudah sampai",
-                    "status pengiriman",
-                    "tracking",
-                    "resi",
-                    "nomor resi",
-                    "pengiriman",
-                    "delivery",
-                    "kirim",
-                    "paket",
-                    "expedisi",
-                    "cargo",
-                    "estimasi tiba",
-                    "eta"
-                ]
-            },
-
-            {
-                label: "Sales",
-                keywords: [
-                    "harga",
-                    "price",
-                    "quotation",
-                    "quote",
-                    "penawaran",
-                    "promo",
-                    "diskon",
-                    "catalog",
-                    "katalog",
-                    "brosur"
-                ]
-            },
-
-            {
-                label: "Payment",
-                keywords: [
-                    "invoice",
-                    "tagihan",
-                    "pembayaran",
-                    "transfer",
-                    "lunas",
-                    "pelunasan",
-                    "rekening",
-                    "payment"
-                ]
-            },
-
-            {
-                label: "Complaint",
-                keywords: [
-                    "komplain",
-                    "complaint",
-                    "rusak",
-                    "pecah",
-                    "retur",
-                    "refund",
-                    "kecewa",
-                    "salah kirim"
-                ]
-            }
-
-        ];
-
-    }
-
-    /* ==========================================================
-       RULE
-    ========================================================== */
-
-    getRules() {
-
-        return this.rules;
-
-    }
-
-    addRule(rule) {
-
-        this.rules.push(rule);
-
-    }
-
-    /* ==========================================================
-       NORMALIZE
-    ========================================================== */
+class RuleService {
 
     normalize(text = "") {
 
@@ -101,25 +11,23 @@ class KeywordService {
 
     }
 
-    /* ==========================================================
-       MATCH
-    ========================================================== */
-
     match(message = "") {
 
-        const text = this.normalize(message);
+        const body = this.normalize(message);
 
-        for (const rule of this.rules) {
+        for (const rule of rules) {
 
             for (const keyword of rule.keywords) {
 
-                if (text.includes(this.normalize(keyword))) {
+                if (body.includes(this.normalize(keyword))) {
 
                     return {
 
                         matched: true,
 
                         label: rule.label,
+
+                        colorHex: rule.colorHex,
 
                         keyword
 
@@ -133,26 +41,18 @@ class KeywordService {
 
         return {
 
-            matched: false,
-
-            label: null,
-
-            keyword: null
+            matched: false
 
         };
 
     }
 
-    /* ==========================================================
-       CHECK
-    ========================================================== */
+    getRules() {
 
-    hasKeyword(message) {
-
-        return this.match(message).matched;
+        return rules;
 
     }
 
 }
 
-module.exports = new KeywordService();
+module.exports = new RuleService();

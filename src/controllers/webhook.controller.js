@@ -1,6 +1,7 @@
 const sessionService = require("../services/session.service");
 const labelService = require("../services/label.service");
 const keywordService = require("../services/keyword.service");
+const messageService = require("../services/message.service");
 
 /* ==========================================================
    HEALTH
@@ -26,34 +27,12 @@ exports.health = async (req, res) => {
 
 exports.webhook = async (req, res) => {
 
-    try {
+    res.sendStatus(200);
 
-        console.log("====================================");
-        console.log("WEBHOOK RECEIVED");
-        console.log("====================================");
+    // console.log("========== WEBHOOK ==========");
+    // console.dir(req.body, { depth: null });
 
-        console.dir(req.body, {
-            depth: null
-        });
-
-        // Message processing akan dibuat pada message.service.js
-        // await messageService.process(req.body);
-
-        res.sendStatus(200);
-
-    } catch (err) {
-
-        console.error(err);
-
-        res.status(500).json({
-
-            success: false,
-
-            message: err.message
-
-        });
-
-    }
+    await messageService.process(req.body);
 
 };
 

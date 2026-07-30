@@ -35,14 +35,22 @@ class WahaService {
 
     }
 
-    async getSession(session = env.waha.session) {
+    async getSession() {
+        for (let i = 0; i < 20; i++) {
+            try {
+                const { data } = await this.client.get(`/sessions/${env.waha.session}`);
+                return data;
+            } catch (err) {
+                if (err.code !== "ECONNREFUSED") {
+                    throw err;
+                }
 
-        const { data } = await this.client.get(
-            `/sessions/${session}`
-        );
+                console.log("Waiting WAHA...");
+                await new Promise(r => setTimeout(r, 2000));
+            }
+        }
 
-        return data;
-
+        throw new Error("WAHA is not ready");
     }
 
     async createSession(session = env.waha.session) {
@@ -140,15 +148,18 @@ class WahaService {
        LABEL
     ========================================================== */
 
-    async getAllLabels(session = env.waha.session) {
+async getAllLabels(session = env.waha.session) {
 
-        const { data } = await this.client.get(
-            `/${session}/labels`
-        );
+    const { data } = await this.client.get(
+        `/${session}/labels`
+    );
 
-        return data;
+    console.log("========== GET LABELS ==========");
+    console.dir(data, { depth: null });
+    console.log("===============================");
 
-    }
+    return data;
+}
 
     async createLabel(name, color = 0, session = env.waha.session) {
 
@@ -197,14 +208,26 @@ class WahaService {
 
     async replaceChatLabel(chatId, labelIds, session = env.waha.session) {
 
-        const { data } = await this.client.put(
-            `/${session}/labels/chats/${encodeURIComponent(chatId)}`,
-            {
-                labelIds
-            }
-        );
+        try {
+            const { data } = await this.client.put(
+                `/${session}/labels/chats/${encodeURIComponent(chatId)}`,
+                {
+                    labels: labelIds.map(id => ({
+                        id: String(id)
+                    }))
+                }
+            );
 
-        return data;
+            return data;
+        } catch (err) {
+
+            console.error(
+                "WAHA ERROR:",
+                err.response?.data?.exception?.message || err.message
+            );
+
+            throw err;
+        }
 
     }
 
@@ -302,6 +325,42 @@ class WahaService {
         );
 
         return data;
+
+    }
+
+    async updateSession(payload, session = env.waha.session) {
+
+        console.log("PUT /sessions/" + session);
+        console.dir(payload, { depth: null });
+
+        const { data } = await this.client.put(
+            `/sessions/${session}`,
+            payload
+        );
+
+        return data;
+    }
+
+    async configureWebhook(
+        webhookUrl,
+        events = ["message", "session.status"],
+        session = env.waha.session
+    ) {
+
+        return await this.updateSession(
+            {
+                name: session,
+                config: {
+                    webhooks: [
+                        {
+                            url: webhookUrl,
+                            events
+                        }
+                    ]
+                }
+            },
+            session
+        );
 
     }
 

@@ -63,10 +63,11 @@ class LabelService {
 
         let label = this.find(name);
 
+        console.log("Find Label :", name);
+        console.log("Result :", label);
+
         if (label) {
-
             return label;
-
         }
 
         console.log(`Creating Label : ${name}`);
@@ -76,9 +77,7 @@ class LabelService {
         label = this.find(name);
 
         if (!label) {
-
             throw new Error(`Unable to create label "${name}"`);
-
         }
 
         return label;

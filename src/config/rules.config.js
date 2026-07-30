@@ -1,18 +1,21 @@
-const constants = require("./constant.config");
+const constants = require("../config/constant.config");
 
 module.exports = [
 
     {
+        id: "mockup",
+
         label: "MOCKUP",
+
         colorHex: constants.LABEL_COLORS.MOCKUP,
+
+        enabled: true,
+
         keywords: [
 
             "mockup",
-
             "mock up",
-
             "desain",
-
             "sample"
 
         ]
@@ -20,17 +23,19 @@ module.exports = [
     },
 
     {
+        id: "quotation",
 
         label: "QUOTATION",
+
         colorHex: constants.LABEL_COLORS.QUOTATION,
+
+        enabled: true,
+
         keywords: [
 
             "quotation",
-
             "penawaran",
-
             "harga",
-
             "quote"
 
         ]
@@ -38,19 +43,19 @@ module.exports = [
     },
 
     {
+        id: "payment",
 
         label: "PAYMENT",
 
         colorHex: constants.LABEL_COLORS.PAYMENT,
 
+        enabled: true,
+
         keywords: [
 
             "transfer",
-
             "pelunasan",
-
             "lunas",
-
             "payment"
 
         ]
@@ -58,17 +63,18 @@ module.exports = [
     },
 
     {
+        id: "production",
 
         label: "PRODUCTION",
 
         colorHex: constants.LABEL_COLORS.PRODUCTION,
 
+        enabled: true,
+
         keywords: [
 
             "produksi",
-
             "cetak",
-
             "printing"
 
         ]
@@ -76,17 +82,18 @@ module.exports = [
     },
 
     {
+        id: "shipping",
 
         label: "SHIPPING",
 
         colorHex: constants.LABEL_COLORS.SHIPPING,
 
+        enabled: true,
+
         keywords: [
 
             "pengiriman",
-
             "dikirim",
-
             "resi"
 
         ]
