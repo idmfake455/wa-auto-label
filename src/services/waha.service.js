@@ -148,18 +148,18 @@ class WahaService {
        LABEL
     ========================================================== */
 
-async getAllLabels(session = env.waha.session) {
+    async getAllLabels(session = env.waha.session) {
 
-    const { data } = await this.client.get(
-        `/${session}/labels`
-    );
+        const { data } = await this.client.get(
+            `/${session}/labels`
+        );
 
-    console.log("========== GET LABELS ==========");
-    console.dir(data, { depth: null });
-    console.log("===============================");
+        console.log("========== GET LABELS ==========");
+        console.dir(data, { depth: null });
+        console.log("===============================");
 
-    return data;
-}
+        return data;
+    }
 
     async createLabel(name, color = 0, session = env.waha.session) {
 
@@ -172,7 +172,6 @@ async getAllLabels(session = env.waha.session) {
         );
 
         return data;
-
     }
 
     async updateLabel(labelId, payload, session = env.waha.session) {

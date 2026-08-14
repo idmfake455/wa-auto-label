@@ -15,15 +15,35 @@ class RuleService {
 
         const body = this.normalize(message);
 
+        const matches = [];
+
         for (const rule of rules) {
 
-            for (const keyword of rule.keywords) {
+            if (!rule.enabled) {
+                continue;
+            }
 
-                if (body.includes(this.normalize(keyword))) {
+            // ==================================================
+            // START
+            // ==================================================
 
-                    return {
+            for (const keyword of rule.startKeywords || []) {
+
+                const normalizedKeyword = this.normalize(keyword);
+
+                if (!normalizedKeyword) {
+                    continue;
+                }
+
+                if (body.includes(normalizedKeyword)) {
+
+                    matches.push({
+
+                        action: "START",
 
                         matched: true,
+
+                        ruleId: rule.id,
 
                         label: rule.label,
 
@@ -31,7 +51,45 @@ class RuleService {
 
                         keyword
 
-                    };
+                    });
+
+                    break;
+
+                }
+
+            }
+
+            // ==================================================
+            // END
+            // ==================================================
+
+            for (const keyword of rule.endKeywords || []) {
+
+                const normalizedKeyword = this.normalize(keyword);
+
+                if (!normalizedKeyword) {
+                    continue;
+                }
+
+                if (body.includes(normalizedKeyword)) {
+
+                    matches.push({
+
+                        action: "END",
+
+                        matched: true,
+
+                        ruleId: rule.id,
+
+                        label: rule.label,
+
+                        colorHex: rule.colorHex,
+
+                        keyword
+
+                    });
+
+                    break;
 
                 }
 
@@ -41,7 +99,9 @@ class RuleService {
 
         return {
 
-            matched: false
+            matched: matches.length > 0,
+
+            matches
 
         };
 

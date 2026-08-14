@@ -116,7 +116,7 @@ class LabelService {
     }
 
     /* ==========================================================
-       CHAT LABEL
+    CHAT LABEL
     ========================================================== */
 
     async getChatLabels(chatId) {
@@ -125,17 +125,148 @@ class LabelService {
 
     }
 
-    async replaceChatLabel(chatId, labelName) {
+    /**
+     * Ambil ID label yang sedang terpasang di chat.
+     */
+    async getChatLabelIds(chatId) {
 
-        const label = await this.ensure(labelName);
+        const labels = await this.getChatLabels(chatId);
 
-        return await wahaService.replaceChatLabel(
-            chatId,
-            [label.id]
-        );
+        if (!Array.isArray(labels)) {
+            return [];
+        }
+
+        return labels
+            .map(label => label?.id)
+            .filter(Boolean)
+            .map(id => String(id));
 
     }
 
+    /**
+     * Tambahkan satu label tanpa menghapus
+     * label lain yang sudah ada.
+     */
+    async addChatLabel(chatId, labelName, color = 0) {
+
+        const label = await this.ensure(labelName, color);
+
+        const currentLabelIds = await this.getChatLabelIds(chatId);
+
+        const newLabelId = String(label.id);
+
+        if (currentLabelIds.includes(newLabelId)) {
+
+            return {
+
+                changed: false,
+
+                action: "ADD",
+
+                label: labelName,
+
+                reason: "Label already exists"
+
+            };
+
+        }
+
+        const newLabelIds = [
+
+            ...currentLabelIds,
+
+            newLabelId
+
+        ];
+
+        await wahaService.replaceChatLabel(
+            chatId,
+            newLabelIds
+        );
+
+        return {
+
+            changed: true,
+
+            action: "ADD",
+
+            label: labelName
+
+        };
+
+    }
+
+    /**
+     * Hapus satu label tanpa menghapus
+     * label lainnya.
+     */
+    async removeChatLabel(chatId, labelName) {
+
+        const label = this.find(labelName);
+
+        if (!label) {
+
+            return {
+
+                changed: false,
+
+                action: "REMOVE",
+
+                label: labelName,
+
+                reason: "Label not found"
+
+            };
+
+        }
+
+        const currentLabelIds = await this.getChatLabelIds(chatId);
+
+        const targetLabelId = String(label.id);
+
+        if (!currentLabelIds.includes(targetLabelId)) {
+
+            return {
+
+                changed: false,
+
+                action: "REMOVE",
+
+                label: labelName,
+
+                reason: "Label is not active"
+
+            };
+
+        }
+
+        const newLabelIds = currentLabelIds.filter(
+            id => id !== targetLabelId
+        );
+
+        await wahaService.replaceChatLabel(
+            chatId,
+            newLabelIds
+        );
+
+        return {
+
+            changed: true,
+
+            action: "REMOVE",
+
+            label: labelName
+
+        };
+
+    }
+
+    /**
+     * Ganti seluruh label chat.
+     *
+     * Fungsi ini tetap dipertahankan untuk kebutuhan lain,
+     * tetapi TIDAK dipakai oleh auto labelling.
+     */
     async replaceChatLabels(chatId, labelNames = []) {
 
         const ids = [];
@@ -163,7 +294,6 @@ class LabelService {
         );
 
     }
-
     /* ==========================================================
        QUERY
     ========================================================== */
